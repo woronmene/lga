@@ -1,0 +1,1615 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lag Local Government Area — Official Portal</title>
+    <meta
+      name="description"
+      content="Ultra-modern, minimal LGA portal with updates, services, and a simple way to report local issues."
+    />
+
+    <!-- Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      :root {
+        /* Palette — subtle greens */
+        --bg: #f7faf8; /* page background */
+        --panel: #ffffff; /* cards/panels */
+        --text: #0f172a; /* primary text */
+        --muted: #5b6679; /* secondary text */
+        --line: #e7efe9; /* hairline separators */
+        --primary: #157f63; /* brand accent (green) */
+        --primary-600: #116b54; /* darker hover */
+        --mint: #e7f6ef; /* soft background tint */
+        --warning: #b45309; /* notice */
+        --ok: #0a7a3e; /* success */
+        --shadow: 0 10px 30px rgba(16, 24, 40, 0.06),
+          0 4px 6px rgba(16, 24, 40, 0.04);
+        --radius: 16px;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+        scroll-behavior: smooth;
+      }
+      body {
+        margin: 0;
+        font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto,
+          Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+      }
+      img {
+        max-width: 100%;
+        display: block;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      .container {
+        width: min(1100px, 92vw);
+        margin-inline: auto;
+      }
+      .grid {
+        display: grid;
+        gap: 24px;
+      }
+
+      /* Focus styles for accessibility */
+      .btn:focus-visible,
+      a:focus-visible,
+      button:focus-visible,
+      input:focus-visible,
+      select:focus-visible,
+      textarea:focus-visible {
+        outline: 2px solid var(--primary);
+        outline-offset: 2px;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+        padding: 0.9rem 1.1rem;
+        border-radius: 12px;
+        border: 1px solid var(--line);
+        background: var(--panel);
+        transition: 0.2s;
+        box-shadow: 0 0 0 rgba(0, 0, 0, 0);
+        min-height: 44px; /* good tap target */
+      }
+      .btn svg {
+        width: 18px;
+        height: 18px;
+      }
+      .btn:hover {
+        transform: translateY(-1px);
+        box-shadow: var(--shadow);
+      }
+      .btn.primary {
+        background: var(--primary);
+        color: #fff;
+        border-color: transparent;
+      }
+      .btn.primary:hover {
+        background: var(--primary-600);
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.35rem 0.75rem;
+        border-radius: 999px;
+        font-size: 0.82rem;
+        line-height: 1;
+        border: 1px solid var(--line);
+        background: var(--mint);
+        color: var(--primary-600);
+        font-weight: 600;
+        letter-spacing: 0.01em;
+      }
+      .badge .icon {
+        width: 16px;
+        height: 16px;
+        flex: 0 0 16px;
+        display: inline-block;
+      }
+
+      .surface {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+      }
+      .hairline {
+        border-top: 1px solid var(--line);
+      }
+      .muted {
+        color: var(--muted);
+      }
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        border: 0;
+      }
+
+      /* Header */
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        background: rgba(247, 250, 248, 0.7);
+        backdrop-filter: saturate(180%) blur(10px);
+        border-bottom: 1px solid var(--line);
+      }
+      .nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 0;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+        min-width: 0;
+      }
+      .brand .logo {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, var(--primary), #9cd8c3);
+        display: grid;
+        place-items: center;
+        color: #fff;
+        font-weight: 700;
+        flex: 0 0 36px;
+      }
+      .brand h1 {
+        font-size: 0.98rem;
+        line-height: 1.1;
+        margin: 0;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        overflow: hidden;
+        max-width: 58vw;
+      }
+
+      .nav .actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .nav-toggle {
+        display: none;
+        border: 1px solid var(--line);
+        background: var(--panel);
+        border-radius: 10px;
+        padding: 0.55rem;
+        line-height: 0;
+      }
+      .nav-toggle svg {
+        width: 20px;
+        height: 20px;
+      }
+
+      /* Mobile nav drawer */
+      @media (max-width: 820px) {
+        .nav-toggle {
+          display: inline-flex;
+        }
+        .nav .actions {
+          position: fixed;
+          top: 64px;
+          right: 12px;
+          left: 12px;
+          display: none;
+          flex-direction: column;
+          gap: 10px;
+          padding: 12px;
+          background: var(--panel);
+          border: 1px solid var(--line);
+          border-radius: 14px;
+          box-shadow: var(--shadow);
+        }
+        .nav .actions.open {
+          display: flex;
+        }
+        .nav .actions .btn {
+          width: 100%;
+          justify-content: flex-start;
+        }
+      }
+
+      /* Hero */
+      .hero {
+        padding: 36px 0;
+      }
+      .hero-wrap {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 18px;
+        align-items: center;
+      }
+      .hero h2 {
+        font-size: clamp(1.6rem, 5vw, 2.6rem);
+        line-height: 1.15;
+        margin: 0 0 12px;
+      }
+      .hero p {
+        margin: 0 0 18px;
+        color: var(--muted);
+      }
+      .hero .panel {
+        padding: 14px;
+        border-radius: 14px;
+        background: linear-gradient(180deg, #ffffff, #f4fbf7);
+        border: 1px solid var(--line);
+      }
+      .hero-img {
+        height: 100%;
+        min-height: 220px;
+        max-height: 320px;
+        border-radius: 16px;
+        overflow: hidden;
+        border: 1px solid var(--line);
+      }
+      .hero-img img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      @media (min-width: 981px) {
+        .hero {
+          padding: 64px 0;
+        }
+        .hero-wrap {
+          grid-template-columns: 1.2fr 0.8fr;
+          gap: 32px;
+        }
+        .hero-img {
+          min-height: 300px;
+          max-height: none;
+        }
+      }
+
+      /* Marquee (constrained to .container width) */
+      .marquee {
+        background: transparent;
+        border: none;
+      }
+      .marquee .container {
+        position: relative;
+        overflow: hidden;
+        padding: 10px 0;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+      }
+      .marquee .container::before,
+      .marquee .container::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 40px;
+        pointer-events: none;
+        z-index: 2;
+      }
+      .marquee .container::before {
+        left: 0;
+        background: linear-gradient(
+          to right,
+          var(--panel),
+          rgba(255, 255, 255, 0)
+        );
+      }
+      .marquee .container::after {
+        right: 0;
+        background: linear-gradient(
+          to left,
+          var(--panel),
+          rgba(255, 255, 255, 0)
+        );
+      }
+      .marquee-track {
+        display: flex;
+        gap: 16px;
+        will-change: transform;
+        align-items: center;
+        min-height: 44px;
+      }
+      .marquee-item {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        white-space: nowrap;
+        padding: 0.35rem 0.9rem;
+        border-radius: 999px;
+        background: var(--mint);
+        border: 1px solid var(--line);
+      }
+      .marquee-item svg {
+        width: 16px;
+        height: 16px;
+        color: var(--primary);
+      }
+      @media (min-width: 981px) {
+        .marquee .container {
+          padding: 12px 0;
+        }
+        .marquee-track {
+          gap: 22px;
+        }
+      }
+
+      /* Quick links */
+      .quick {
+        padding: 24px 0;
+      }
+      .quick-head {
+        display: grid;
+        grid-template-columns: 1fr;
+        align-items: center;
+        gap: 8px;
+      }
+      .quick-head h3 {
+        margin: 0;
+        white-space: nowrap;
+      }
+      @media (min-width: 720px) {
+        .quick-head {
+          grid-template-columns: 1fr 5fr;
+        }
+      }
+      .quick-links {
+        display: flex;
+        gap: 10px;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scroll-snap-type: x mandatory;
+        padding-bottom: 6px;
+      }
+      .quick-links a {
+        scroll-snap-align: start;
+        flex: 0 0 auto;
+        min-width: 160px;
+        padding: 12px;
+        border-radius: 12px;
+        border: 1px solid var(--line);
+        background: #fff;
+        display: flex;
+        gap: 0.8rem;
+        align-items: center;
+        justify-content: center;
+      }
+      .quick-links a svg {
+        width: 18px;
+        height: 18px;
+      }
+      @media (min-width: 981px) {
+        .quick-links {
+          display: grid;
+          grid-template-columns: repeat(6, 1fr);
+          gap: 12px;
+          overflow: visible;
+        }
+        .quick-links a {
+          min-width: 0;
+          padding: 14px;
+        }
+      }
+      .quick-links a:hover {
+        box-shadow: var(--shadow);
+        transform: translateY(-1px);
+      }
+
+      /* Sections */
+      .section {
+        padding: 24px 0;
+      }
+      .section h3 {
+        font-size: 1.3rem;
+        margin: 0 0 8px;
+      }
+      .section p.lead {
+        margin: 0 0 16px;
+        color: var(--muted);
+      }
+
+      /* Cards — responsive auto-fit */
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 16px;
+      }
+      .card {
+        padding: 16px;
+      }
+      .card h4 {
+        margin: 0.2rem 0 0.2rem;
+        font-size: 1.05rem;
+      }
+      .card p {
+        margin: 0;
+        color: var(--muted);
+      }
+
+      /* Report + Sidebar */
+      .report {
+        padding: 28px 0;
+      }
+      .two-col {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 16px;
+        align-items: start;
+      }
+      @media (min-width: 981px) {
+        .two-col {
+          grid-template-columns: 1.3fr 0.7fr;
+          gap: 24px;
+        }
+      }
+
+      form.report-form {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+      label {
+        font-size: 0.92rem;
+        font-weight: 600;
+      }
+      input,
+      select,
+      textarea {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: #fff;
+        font: inherit;
+        font-size: 16px;
+      }
+      textarea {
+        min-height: 110px;
+        resize: vertical;
+      }
+      .form-help {
+        font-size: 0.8rem;
+        color: var(--muted);
+      }
+      @media (min-width: 600px) {
+        form.report-form {
+          grid-template-columns: 1fr 1fr;
+        }
+        form.report-form .full {
+          grid-column: 1 / -1;
+        }
+      }
+
+      /* Side rail */
+      .rail {
+        display: grid;
+        gap: 16px;
+      }
+      .rail .tile {
+        padding: 18px;
+      }
+      .tile h5 {
+        margin: 0.2rem 0 0.4rem;
+      }
+      .list {
+        display: grid;
+        gap: 16px;
+      }
+      .item {
+        display: flex;
+        gap: 12px;
+      }
+      .item .dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 999px;
+        background: var(--primary);
+        margin-top: 8px;
+      }
+
+      /* Gallery */
+      .gallery-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 12px;
+      }
+      .gallery-grid img {
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        object-fit: cover;
+        border-radius: 12px;
+        border: 1px solid var(--line);
+        transition: transform 0.25s ease;
+        background: #f2f6f4;
+      }
+      .gallery-grid img:hover {
+        transform: scale(1.02);
+      }
+
+      /* Newsletter */
+      .newsletter {
+        padding: 18px;
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 16px;
+        align-items: center;
+      }
+      @media (min-width: 981px) {
+        .newsletter {
+          grid-template-columns: 1.2fr 0.8fr;
+          gap: 20px;
+        }
+      }
+
+      /* Footer */
+      footer {
+        margin-top: 40px;
+        padding: 24px 0;
+        background: linear-gradient(180deg, #f1f6f2, #e8f3ec);
+        border-top: 1px solid var(--line);
+      }
+      footer .cols {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 16px;
+      }
+      footer a:hover {
+        text-decoration: underline;
+      }
+      .copyright {
+        padding-top: 12px;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+    </style>
+  </head>
+  <body>
+    <a class="sr-only" href="#main">Skip to content</a>
+
+    <!-- Header / Nav -->
+    <header>
+      <div class="container nav">
+        <div class="brand">
+          <div class="logo" aria-hidden="true">OL</div>
+          <div>
+            <h1>Lag Local Government Area</h1>
+            <div class="muted" style="font-size: 0.86rem">
+              Building a cleaner, safer, greener community
+            </div>
+          </div>
+        </div>
+        <button
+          class="nav-toggle"
+          aria-controls="primary-actions"
+          aria-expanded="false"
+          aria-label="Open menu"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.6"
+              d="M4 6h16M4 12h16M4 18h16"
+            />
+          </svg>
+        </button>
+        <nav id="primary-actions" class="actions" aria-label="Primary">
+          <a class="btn" href="#services" aria-label="Our services">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.5"
+                d="M3.75 6.75h16.5m-16.5 5.25h16.5M3.75 17.25h16.5"
+              />
+            </svg>
+            Services
+          </a>
+          <a class="btn" href="#report" aria-label="Report an issue">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.5"
+                d="M12 9v3.75m0 3.75h.007M3.75 6.75h16.5M3.75 6.75 12 3l8.25 3.75v10.5L12 21l-8.25-3.75z"
+              />
+            </svg>
+            Report
+          </a>
+          <a class="btn primary" href="#updates" aria-label="Latest updates">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.5"
+                d="M12 6v6l4 2"
+              />
+            </svg>
+            Live Updates
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="hero" id="home">
+      <div class="container hero-wrap">
+        <div>
+          <span class="badge" id="badge-portal">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              class="icon"
+              aria-hidden="true"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.5"
+                d="M4.5 12.75l6 6 9-13.5"
+              />
+            </svg>
+            <span>Official LGA Portal</span>
+          </span>
+          <h2>
+            Simple services. Real-time updates. A direct line to your council.
+          </h2>
+          <p class="muted">
+            Access public services, track works, and raise complaints in
+            minutes. Designed to be fast, clean, and accessible on any device.
+          </p>
+          <div
+            style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px"
+          >
+            <a class="btn primary" href="#report">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.5"
+                  d="M12 9v3.75m0 3.75h.007M3.75 6.75h16.5M3.75 6.75 12 3l8.25 3.75v10.5L12 21l-8.25-3.75z"
+                />
+              </svg>
+              Report an Issue
+            </a>
+            <a class="btn" href="#services">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.5"
+                  d="M9 12h6m-6 4.5h6M4.5 6h15l-1.5 12.75a2.25 2.25 0 0 1-2.24 2H8.24a2.25 2.25 0 0 1-2.24-2L4.5 6z"
+                />
+              </svg>
+              Explore Services
+            </a>
+          </div>
+          <div class="panel surface" style="margin-top: 14px">
+            <div class="muted" style="font-size: 0.9rem">
+              Service status:
+              <b style="color: var(--ok)">All systems normal</b>. Waste
+              collection ongoing across Wards 1–4 today.
+            </div>
+          </div>
+        </div>
+        <div class="hero-img surface">
+          <img
+            alt="A clean, green cityscape with people and public service icons"
+            src="https://images.pexels.com/photos/31718989/pexels-photo-31718989.jpeg"
+          />
+        </div>
+      </div>
+    </section>
+
+    <!-- Marquee: real-time updates -->
+    <section class="marquee" id="updates" aria-label="Live updates">
+      <div class="container">
+        <div class="marquee-track" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- Quick links -->
+    <section class="quick">
+      <div class="container">
+        <div class="quick-head">
+          <h3>Quick Actions</h3>
+          <div class="hairline"></div>
+        </div>
+        <div class="quick-links" style="margin-top: 12px">
+          <a
+            href="#report"
+            class="surface"
+            aria-label="Report an issue quick link"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.5"
+                d="M12 9v3.75m0 3.75h.007M3.75 6.75h16.5M3.75 6.75 12 3l8.25 3.75v10.5L12 21l-8.25-3.75z"
+              />
+            </svg>
+            Report Issue
+          </a>
+          <a href="#services" class="surface" aria-label="See services">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+            >
+              <path
+                d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 14.93V17a1 1 0 11-2 0v-.07A8.001 8.001 0 014.07 13H4a1 1 0 110-2h.07A8.001 8.001 0 0111 4.07V4a1 1 0 112 0v.07A8.001 8.001 0 0119.93 11H20a1 1 0 110 2h-.07A8.001 8.001 0 0113 16.93z"
+              />
+            </svg>
+            Service Directory
+          </a>
+          <a href="#events" class="surface" aria-label="Events">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.5"
+                d="M8 7V3m8 4V3M4 11h16M5 21h14a2 2 0 0 0 2-2V7H3v12a2 2 0 0 0 2 2z"
+              />
+            </svg>
+            Events
+          </a>
+          <a href="#notices" class="surface" aria-label="Public notices">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+            >
+              <path
+                d="M11.25 3.5a.75.75 0 011.5 0V11h-1.5V3.5zM12 13a1 1 0 100 2 1 1 0 000-2z"
+              />
+              <path
+                fill-rule="evenodd"
+                d="M4.5 5A2.5 2.5 0 017 2.5h10A2.5 2.5 0 0119.5 5v14A2.5 2.5 0 0117 21.5H7A2.5 2.5 0 014.5 19V5zm2.75-.75A.75.75 0 006.5 5v14c0 .414.336.75.75.75h10a.75.75 0 00.75-.75V5a.75.75 0 00-.75-.75H7.25z"
+                clip-rule="evenodd"
+              />
+            </svg>
+            Public Notices
+          </a>
+          <a href="#contacts" class="surface" aria-label="Emergency contacts">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.5"
+                d="M2.25 6.75A2.25 2.25 0 014.5 4.5h3.879a2.25 2.25 0 011.59.659l1.414 1.414a2.25 2.25 0 001.59.659H19.5A2.25 2.25 0 0121.75 9v7.5A2.25 2.25 0 0119.5 18.75H4.5A2.25 2.25 0 012.25 16.5V6.75z"
+              />
+            </svg>
+            Contacts
+          </a>
+          <a href="#newsletter" class="surface" aria-label="Newsletter">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.5"
+                d="M3 8l9 6 9-6M3 8v8.25A2.25 2.25 0 005.25 18.5h13.5A2.25 2.25 0 0021 16.25V8M3 8l9 6 9-6"
+              />
+            </svg>
+            Newsletter
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <main id="main" class="container">
+      <!-- Services -->
+      <section class="section" id="services">
+        <h3>Public Services</h3>
+        <p class="lead">
+          Everything in one place: quick links to permits, sanitation, health,
+          education, public works and more.
+        </p>
+        <div class="cards">
+          <div class="surface card">
+            <span class="badge">Public Works</span>
+            <h4>Road Maintenance & Drainage</h4>
+            <p>
+              Track ongoing projects, request pothole repairs, and view monthly
+              maintenance logs.
+            </p>
+          </div>
+          <div class="surface card">
+            <span class="badge">Sanitation</span>
+            <h4>Waste Collection</h4>
+            <p>
+              See ward collection schedules and holiday adjustments. Report
+              missed pickups in one click.
+            </p>
+          </div>
+          <div class="surface card">
+            <span class="badge">Health</span>
+            <h4>Primary Healthcare</h4>
+            <p>
+              Find clinics, immunization days, and maternal health support near
+              you.
+            </p>
+          </div>
+          <div class="surface card">
+            <span class="badge">Education</span>
+            <h4>Schools & Bursaries</h4>
+            <p>
+              Ward catchment lists, bursary timelines, school rehabilitation
+              updates.
+            </p>
+          </div>
+          <div class="surface card">
+            <span class="badge">Civic</span>
+            <h4>Permits & Certificates</h4>
+            <p>
+              Apply for business premises permits, signage approvals, and
+              marriage certificates.
+            </p>
+          </div>
+          <div class="surface card">
+            <span class="badge">Revenue</span>
+            <h4>Rates & Levies</h4>
+            <p>
+              Transparent fees, downloadable schedules, and anti-extortion
+              hotline.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Report + Sidebar -->
+      <section class="report" id="report">
+        <div class="two-col">
+          <!-- Report form -->
+          <div class="surface" style="padding: 22px">
+            <h3 style="margin: 0 0 6px">Report an Issue</h3>
+            <p class="lead">
+              Your report helps us respond faster. Provide a few details below.
+            </p>
+
+            <form class="report-form" id="reportForm" novalidate>
+              <div>
+                <label for="fullName">Full Name</label>
+                <input
+                  id="fullName"
+                  name="fullName"
+                  placeholder="Jane Doe"
+                  required
+                />
+              </div>
+              <div>
+                <label for="phone">Phone / Email</label>
+                <input
+                  id="phone"
+                  name="phone"
+                  placeholder="0800 000 0000 or name@email.com"
+                  required
+                />
+              </div>
+              <div>
+                <label for="ward">Ward</label>
+                <select id="ward" name="ward" required>
+                  <option value="">Select ward</option>
+                  <option>Ward 1</option>
+                  <option>Ward 2</option>
+                  <option>Ward 3</option>
+                  <option>Ward 4</option>
+                  <option>Ward 5</option>
+                  <option>Ward 6</option>
+                  <option>Ward 7</option>
+                  <option>Ward 8</option>
+                </select>
+              </div>
+              <div>
+                <label for="category">Category</label>
+                <select id="category" name="category" required>
+                  <option value="">Choose category</option>
+                  <option>Road & Potholes</option>
+                  <option>Blocked Drainage</option>
+                  <option>Waste / Sanitation</option>
+                  <option>Street Lighting</option>
+                  <option>Water / Power</option>
+                  <option>Security</option>
+                  <option>Other</option>
+                </select>
+              </div>
+              <div class="full">
+                <label for="location">Location / Landmark</label>
+                <input
+                  id="location"
+                  name="location"
+                  placeholder="e.g., 10 Iweka St, by community market gate"
+                  required
+                />
+              </div>
+              <div>
+                <label for="lat">Latitude (optional)</label>
+                <input id="lat" name="lat" placeholder="6.5244" />
+              </div>
+              <div>
+                <label for="lng">Longitude (optional)</label>
+                <input id="lng" name="lng" placeholder="3.3792" />
+              </div>
+              <div class="full">
+                <label for="details">Describe the issue</label>
+                <textarea
+                  id="details"
+                  name="details"
+                  placeholder="What happened? Since when? Any obstruction or hazard?"
+                  required
+                ></textarea>
+                <div class="form-help">
+                  No account needed. Your report ID will be generated
+                  automatically.
+                </div>
+              </div>
+              <div
+                class="full"
+                style="
+                  display: flex;
+                  gap: 10px;
+                  flex-wrap: wrap;
+                  align-items: center;
+                  margin-top: 4px;
+                "
+              >
+                <button class="btn primary" type="submit">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="1.5"
+                      d="M4.5 12.75l6 6 9-13.5"
+                    />
+                  </svg>
+                  Submit Report
+                </button>
+                <button class="btn" type="reset">Clear</button>
+                <span id="submitStatus" class="muted" aria-live="polite"></span>
+              </div>
+            </form>
+          </div>
+
+          <!-- Sidebar rail -->
+          <aside class="rail">
+            <div class="surface tile">
+              <h5 style="margin: 0">This Week</h5>
+              <div class="list" id="thisWeek">
+                <div class="item">
+                  <div class="dot" aria-hidden="true"></div>
+                  <div>
+                    <div>
+                      <b>Drain desilting</b> — Ajose & Okota canyons, Ward 3.
+                    </div>
+                    <div class="muted" style="font-size: 0.9rem">Tue–Thu</div>
+                  </div>
+                </div>
+                <div class="item">
+                  <div class="dot" aria-hidden="true"></div>
+                  <div>
+                    <div><b>Clinic outreach</b> — Immunization at Lag PHC.</div>
+                    <div class="muted" style="font-size: 0.9rem">Fri, 9am</div>
+                  </div>
+                </div>
+                <div class="item">
+                  <div class="dot" aria-hidden="true"></div>
+                  <div>
+                    <div><b>Streetlight repairs</b> — Freedom Rd, Ward 2.</div>
+                    <div class="muted" style="font-size: 0.9rem">
+                      Daily, 7–10pm
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="surface tile" id="notices">
+              <h5 style="margin: 0">Public Notices</h5>
+              <ul style="margin: 10px 0 0; padding-left: 18px">
+                <li>
+                  2025 revenue schedule published. Download PDF (coming soon).
+                </li>
+                <li>
+                  Permit verification hotline:
+                  <a href="tel:+2348000000000">0800-LGA-VERIFY</a>
+                </li>
+                <li>Waste contractors: zero-extortion policy in effect.</li>
+              </ul>
+            </div>
+
+            <div class="surface tile" id="contacts">
+              <h5 style="margin: 0">Emergency Contacts</h5>
+              <ul style="margin: 10px 0 0; padding-left: 18px">
+                <li>
+                  Rapid Response: <a href="tel:+2348001112222">0800 111 2222</a>
+                </li>
+                <li>
+                  Fire Service: <a href="tel:+2348003334444">0800 333 4444</a>
+                </li>
+                <li>
+                  Environmental: <a href="tel:+2348005556666">0800 555 6666</a>
+                </li>
+              </ul>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Events -->
+      <section class="section" id="events">
+        <h3>Events</h3>
+        <p class="lead">
+          Community forums, clean-up drives and educational programs across
+          wards.
+        </p>
+        <div class="cards">
+          <article class="surface card">
+            <img
+              alt="Community cleanup"
+              src="https://images.unsplash.com/photo-1521737604893-d14cc237f11d?q=80&w=1200&auto=format&fit=crop"
+              style="border-radius: 12px; margin-bottom: 10px"
+            />
+            <h4>Monthly Clean-Up Drive</h4>
+            <p>
+              Join your ward team for a coordinated clean-up. Gloves and sacks
+              provided.
+            </p>
+          </article>
+          <article class="surface card">
+            <img
+              alt="Townhall meeting"
+              src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?q=80&w=1200&auto=format&fit=crop"
+              style="border-radius: 12px; margin-bottom: 10px"
+            />
+            <h4>Open Town Hall</h4>
+            <p>
+              Quarterly address and Q&A with council leadership. Submit
+              questions in advance.
+            </p>
+          </article>
+          <article class="surface card">
+            <img
+              alt="Clinic outreach"
+              src="https://images.pexels.com/photos/8488619/pexels-photo-8488619.jpeg"
+              style="border-radius: 12px; margin-bottom: 10px"
+            />
+            <h4>PHC Immunization Day</h4>
+            <p>Routine vaccines for infants and children under 5 at Lag PHC.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- Community Gallery -->
+      <section class="section" id="gallery">
+        <h3>Community Gallery</h3>
+        <p class="lead">Scenes from around Lag LGA.</p>
+        <div class="gallery-grid">
+          <img
+            loading="lazy"
+            src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?q=80&w=1200&auto=format&fit=crop"
+            alt="Children playing football on a field"
+          />
+          <img
+            loading="lazy"
+            src="https://images.unsplash.com/photo-1482192596544-9eb780fc7f66?q=80&w=1200&auto=format&fit=crop"
+            alt="Busy local market with colorful stalls"
+          />
+          <img
+            loading="lazy"
+            src="https://images.pexels.com/photos/6646852/pexels-photo-6646852.jpeg"
+            alt="Health outreach at the primary health center"
+          />
+          <img
+            loading="lazy"
+            src="https://images.unsplash.com/photo-1469474968028-56623f02e42e?q=80&w=1200&auto=format&fit=crop"
+            alt="Green trees along a freshly cleaned street"
+          />
+          <img
+            loading="lazy"
+            src="https://images.unsplash.com/photo-1519681393784-d120267933ba?q=80&w=1200&auto=format&fit=crop"
+            alt="Students reading in a library"
+          />
+          <img
+            loading="lazy"
+            src="https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?q=80&w=1200&auto=format&fit=crop"
+            alt="Sunset over the community skyline"
+          />
+          <img
+            loading="lazy"
+            src="https://images.unsplash.com/photo-1471295253337-3ceaaedca402?q=80&w=1200&auto=format&fit=crop"
+            alt="New streetlights illuminating a road"
+          />
+          <img
+            loading="lazy"
+            src="https://images.pexels.com/photos/13617376/pexels-photo-13617376.jpeg"
+            alt="Volunteers at a neighborhood cleanup"
+          />
+        </div>
+      </section>
+
+      <!-- Newsletter -->
+      <section class="section" id="newsletter">
+        <div class="surface newsletter">
+          <div>
+            <h3 style="margin: 0 0 4px">Get Weekly Updates</h3>
+            <p class="muted">
+              Sign up for project status, meeting notes, and ward-level updates.
+            </p>
+            <form
+              id="newsletterForm"
+              style="
+                display: flex;
+                gap: 10px;
+                flex-wrap: wrap;
+                margin-top: 10px;
+              "
+            >
+              <label class="sr-only" for="email">Email address</label>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                placeholder="you@example.com"
+                required
+                style="flex: 1; min-width: 240px"
+              />
+              <button class="btn primary" type="submit">Subscribe</button>
+              <span
+                id="newsletterStatus"
+                class="muted"
+                aria-live="polite"
+              ></span>
+            </form>
+          </div>
+          <img
+            alt="Green civic illustration"
+            src="https://images.unsplash.com/photo-1501854140801-50d01698950b?q=80&w=1200&auto=format&fit=crop"
+            style="border-radius: 12px; border: 1px solid var(--line)"
+          />
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+      <div class="container">
+        <div class="cols">
+          <div>
+            <h4 style="margin: 0 0 8px">Lag Local Government Area</h4>
+            <p class="muted" style="margin: 0">
+              Office: 1 Unity Close, Lag. Hours: Mon–Fri, 8:00–16:00.
+            </p>
+          </div>
+          <div>
+            <h5 style="margin: 0 0 6px">Links</h5>
+            <div style="display: grid; gap: 6px">
+              <a href="#services">Services</a>
+              <a href="#notices">Public Notices</a>
+              <a href="#events">Events</a>
+              <a href="#report">Report an Issue</a>
+            </div>
+          </div>
+          <div>
+            <h5 style="margin: 0 0 6px">Contact</h5>
+            <div style="display: grid; gap: 6px">
+              <a href="mailto:info@Lag.gov">info@Lag.gov</a>
+              <a href="tel:+2348001112222">0800 111 2222</a>
+            </div>
+          </div>
+        </div>
+        <div class="copyright">
+          © <span id="year"></span> Lag LGA. All rights reserved.
+        </div>
+      </div>
+    </footer>
+
+    <!-- GSAP -->
+    <script
+      src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    ></script>
+    <script>
+      // Live year
+      document.getElementById("year").textContent = new Date().getFullYear();
+
+      // Mobile nav toggle
+      const navToggle = document.querySelector(".nav-toggle");
+      const actions = document.getElementById("primary-actions");
+      function closeMenu() {
+        actions.classList.remove("open");
+        navToggle.setAttribute("aria-expanded", "false");
+      }
+      navToggle.addEventListener("click", () => {
+        const open = actions.classList.toggle("open");
+        navToggle.setAttribute("aria-expanded", open ? "true" : "false");
+      });
+      document.addEventListener("click", (e) => {
+        if (!actions.contains(e.target) && !navToggle.contains(e.target))
+          closeMenu();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeMenu();
+      });
+
+      // --- Ensure DOM is ready ---
+      function onReady(fn) {
+        if (document.readyState !== "loading") fn();
+        else document.addEventListener("DOMContentLoaded", fn);
+      }
+
+      // --- Ensure GSAP is loaded (fallback if blocked) ---
+      function withGSAP(callback) {
+        if (window.gsap) return callback();
+        var s = document.createElement("script");
+        s.src =
+          "https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js";
+        s.onload = callback;
+        s.onerror = callback; // still render static if it fails
+        document.head.appendChild(s);
+      }
+
+      onReady(function init() {
+        // Build marquee (works with or without GSAP)
+        const section = document.querySelector(".marquee");
+        const container = document.querySelector(".marquee .container");
+        const track = document.querySelector(".marquee-track");
+        if (!section || !container || !track) return;
+
+        const updates = [
+          {
+            tag: "Roads",
+            text: "Pothole repairs ongoing: Unity Ave → Market Rd (Ward 1)",
+          },
+          {
+            tag: "Sanitation",
+            text: "Waste collection today in Wards 1–4. Put bins out by 8am",
+          },
+          {
+            tag: "Health",
+            text: "Free hypertension screening at Lag PHC — Fri 9am",
+          },
+          {
+            tag: "Lighting",
+            text: "Streetlight maintenance on Freedom Rd, 7–10pm daily",
+          },
+          {
+            tag: "Revenue",
+            text: "2025 revenue schedule published — zero-extortion policy",
+          },
+          {
+            tag: "Education",
+            text: "School rehab: St. Mary’s Primary — phase II starts Monday",
+          },
+          {
+            tag: "Works",
+            text: "Desilting: Ajose & Okota canyons (Ward 3) Tue–Thu",
+          },
+        ];
+
+        let tween;
+        function cloneChildren(from, to) {
+          Array.from(from.children).forEach((child) =>
+            to.appendChild(child.cloneNode(true))
+          );
+        }
+
+        function buildMarquee() {
+          if (tween && window.gsap) {
+            tween.kill();
+            tween = null;
+          }
+          track.innerHTML = "";
+
+          // Build one set
+          const oneSet = document.createElement("div");
+          oneSet.style.display = "flex";
+          oneSet.style.gap = getComputedStyle(track).gap || "16px";
+
+          const list = updates.length
+            ? updates
+            : [{ tag: "Info", text: "No updates at the moment." }];
+          list.forEach(({ tag, text }) => {
+            const item = document.createElement("div");
+            item.className = "marquee-item";
+            item.innerHTML = `
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6v6l4 2"/>
+              </svg>
+              <span><b>${tag}:</b> ${text}</span>
+            `;
+            oneSet.appendChild(item);
+          });
+          track.appendChild(oneSet);
+
+          // Fill to viewport width to avoid gaps
+          const target = container.clientWidth + 80;
+          let safety = 6;
+          while (oneSet.offsetWidth < target && safety--)
+            cloneChildren(oneSet, oneSet);
+
+          // Duplicate for seamless loop
+          track.appendChild(oneSet.cloneNode(true));
+
+          // Reduced motion: show static chips
+          const prefersReduce = window.matchMedia(
+            "(prefers-reduced-motion: reduce)"
+          ).matches;
+          if (prefersReduce) return;
+
+          // Animate if GSAP is present
+          if (window.gsap) {
+            const distance = oneSet.offsetWidth;
+            const isMobile = window.matchMedia("(max-width: 720px)").matches;
+            const duration = Math.max(
+              isMobile ? 24 : 20,
+              distance / (isMobile ? 52 : 60)
+            );
+            gsap.set(track, { x: 0 });
+            tween = gsap.to(track, {
+              x: -distance,
+              duration,
+              ease: "none",
+              repeat: -1,
+            });
+
+            // Pause on hover/focus for readability
+            ["mouseenter", "focusin"].forEach((evt) =>
+              section.addEventListener(evt, () => tween && tween.pause())
+            );
+            ["mouseleave", "focusout"].forEach((evt) =>
+              section.addEventListener(evt, () => tween && tween.resume())
+            );
+          }
+        }
+
+        // Build now (static chips render even if GSAP fails)
+        buildMarquee();
+        window.addEventListener("resize", () => {
+          if (tween && window.gsap) tween.kill();
+          buildMarquee();
+        });
+
+        // If GSAP wasn’t already on the page, load it then animate
+        withGSAP(() => {
+          if (!window.gsap) return;
+          buildMarquee();
+        });
+      });
+
+      // REPORT FORM — local save + downloadable JSON + friendly status
+      const form = document.getElementById("reportForm");
+      const statusEl = document.getElementById("submitStatus");
+      function nanoid(size = 8) {
+        const chars = "0123456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+        let id = "";
+        for (let i = 0; i < size; i++)
+          id += chars[Math.floor(Math.random() * chars.length)];
+        return id;
+      }
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const data = Object.fromEntries(new FormData(form).entries());
+        if (
+          !data.fullName ||
+          !data.phone ||
+          !data.ward ||
+          !data.category ||
+          !data.location ||
+          !data.details
+        ) {
+          statusEl.textContent = "Please fill all required fields.";
+          statusEl.style.color = "var(--warning)";
+          return;
+        }
+        const reportId = "OM-" + nanoid();
+        const payload = {
+          reportId,
+          ...data,
+          timestamp: new Date().toISOString(),
+          source: "web-portal",
+        };
+        const all = JSON.parse(localStorage.getItem("Lag_reports") || "[]");
+        all.push(payload);
+        localStorage.setItem("Lag_reports", JSON.stringify(all));
+        const blob = new Blob([JSON.stringify(payload, null, 2)], {
+          type: "application/json",
+        });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `${reportId}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        statusEl.textContent = `Report submitted — your ID is ${reportId}`;
+        statusEl.style.color = "var(--ok)";
+        form.reset();
+      });
+
+      // Newsletter (demo)
+      const nForm = document.getElementById("newsletterForm");
+      const nStatus = document.getElementById("newsletterStatus");
+      nForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const email = new FormData(nForm).get("email");
+        if (!email) {
+          nStatus.textContent = "Enter a valid email";
+          return;
+        }
+        const subs = JSON.parse(localStorage.getItem("Lag_newsletter") || "[]");
+        subs.push({ email, at: new Date().toISOString() });
+        localStorage.setItem("Lag_newsletter", JSON.stringify(subs));
+        nStatus.textContent = "Subscribed!";
+        nForm.reset();
+      });
+
+      // On-scroll reveal using IntersectionObserver + GSAP (covers all sections)
+      (function revealOnScroll() {
+        function go() {
+          if (!window.gsap) return; // graceful if GSAP fails
+          const reduce = window.matchMedia(
+            "(prefers-reduced-motion: reduce)"
+          ).matches;
+
+          // Elements to reveal (grouped broadly by section)
+          const selectors = [
+            ".hero .panel",
+            ".hero-img",
+            ".quick-head > *",
+            ".quick-links a",
+            ".section h3",
+            ".section p.lead",
+            ".cards > *",
+            ".two-col > *",
+            ".tile",
+            ".newsletter",
+            ".gallery-grid > *",
+            "footer .cols > div",
+          ];
+          const items = Array.from(
+            document.querySelectorAll(selectors.join(", "))
+          );
+
+          if (reduce) {
+            items.forEach((el) => {
+              el.style.opacity = 1;
+              el.style.transform = "none";
+            });
+            return;
+          }
+
+          // Pre-style & group siblings by parent for nice stagger
+          const byParent = new Map();
+          items.forEach((el) => {
+            el.style.opacity = 0;
+            el.style.transform = "translateY(12px)";
+            const p = el.parentElement;
+            if (!byParent.has(p)) byParent.set(p, []);
+            byParent.get(p).push(el);
+          });
+
+          const io = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => {
+                if (!entry.isIntersecting) return;
+                const el = entry.target;
+                io.unobserve(el);
+
+                const parent = el.parentElement;
+                const group = byParent.get(parent) || [el];
+                if (!group._animated) {
+                  group._animated = true;
+                  gsap.to(group, {
+                    opacity: 1,
+                    y: 0,
+                    duration: 0.6,
+                    ease: "power1.out",
+                    stagger: 0.06,
+                  });
+                }
+              });
+            },
+            { threshold: 0.15, rootMargin: "0px 0px -10% 0px" }
+          );
+
+          items.forEach((el) => io.observe(el));
+        }
+
+        if (document.readyState !== "loading") go();
+        else document.addEventListener("DOMContentLoaded", go);
+      })();
+    </script>
+  </body>
+</html>
